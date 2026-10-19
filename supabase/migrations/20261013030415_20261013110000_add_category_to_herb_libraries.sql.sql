@@ -1,0 +1,2 @@
+ALTER TABLE herb_libraries
+    ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'herb';
