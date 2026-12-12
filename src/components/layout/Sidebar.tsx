@@ -132,7 +132,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
                         title="系統設定"
                         className={({ isActive }) =>
                             `p-1.5 rounded-lg border transition-all text-theme-text-muted hover:text-theme-primary
-                            ${isActive || role === 'clinic_admin' || role === 'super_admin' ? 'bg-theme-primary/10 border-theme-primary/20 text-theme-primary' : 'border-transparent'}`
+                            ${isActive ? 'bg-theme-primary/10 border-theme-primary/20 text-theme-primary' : 'border-transparent'}`
                         }
                     >
                         <Settings size={15} />
