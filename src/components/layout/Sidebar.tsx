@@ -27,6 +27,7 @@ const navItems: Partial<Record<UserRole, NavItem[]>> = {
     doctor: [
         { to: '/doctor', icon: LayoutDashboard, label: '控制台' },
         { to: '/doctor/appointments', icon: Calendar, label: '今日預約' },
+        { to: '/doctor/patients', icon: Users, label: '病人列表' },
         { to: '/doctor/consultations', icon: ClipboardList, label: '問診記錄' },
         { to: '/doctor/knowledge', icon: BookOpen, label: '知識庫' },
         { to: '/doctor/bookmarks', icon: Bookmark, label: '書籤' },

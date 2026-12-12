@@ -24,6 +24,7 @@ import ClinicSettingsPage from './pages/admin/ClinicSettingsPage'
 
 // Doctor
 import DoctorDashboard from './pages/doctor/DoctorDashboard'
+import DoctorPatients from './pages/doctor/DoctorPatients'
 import ConsultationView from './pages/doctor/ConsultationView'
 import DoctorConsultations from './pages/doctor/DoctorConsultations'
 import DoctorKnowledge from './pages/doctor/DoctorKnowledge'
@@ -87,6 +88,7 @@ function AppRoutes() {
                 <Route element={<ConsultationProvider><AppShell /></ConsultationProvider>}>
                     <Route path="/doctor" element={<DoctorDashboard />} />
                     <Route path="/doctor/appointments" element={<AppointmentCalendar />} />
+                    <Route path="/doctor/patients" element={<DoctorPatients />} />
                     <Route path="/doctor/consultation/:id" element={<ConsultationView />} />
                     <Route path="/doctor/consultations" element={<DoctorConsultations />} />
                     <Route path="/doctor/knowledge" element={<DoctorKnowledge />} />

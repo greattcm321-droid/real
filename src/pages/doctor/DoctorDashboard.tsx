@@ -274,11 +274,15 @@ export default function DoctorDashboard() {
                     <h3 className="text-theme-text font-semibold text-sm mb-3">快速入口</h3>
                     <div className="space-y-2">
                         {[
-                            { icon: ClipboardList, label: '問診記錄', sub: '查看歷史記錄', color: 'text-stone-600', bg: 'bg-stone-100' },
-                            { icon: BookOpen, label: '傷寒論', sub: '經典條文查詢', color: 'text-stone-600', bg: 'bg-stone-100' },
-                            { icon: BookOpen, label: '本草綱目', sub: '藥材資料庫', color: 'text-stone-600', bg: 'bg-stone-100' },
-                        ].map(({ icon: Icon, label, sub, color, bg }) => (
-                            <button key={label} className="w-full flex items-center gap-3 p-2 rounded-sm hover:bg-stone-50 transition-colors text-left group">
+                            { icon: ClipboardList, label: '問診記錄', sub: '查看歷史記錄', color: 'text-stone-600', bg: 'bg-stone-100', to: '/doctor/consultations' },
+                            { icon: BookOpen, label: '傷寒論', sub: '經典條文查詢', color: 'text-stone-600', bg: 'bg-stone-100', to: '/doctor/knowledge?topic=shanghanlun' },
+                            { icon: BookOpen, label: '本草綱目', sub: '藥材資料庫', color: 'text-stone-600', bg: 'bg-stone-100', to: '/doctor/knowledge?topic=bencaogangmu' },
+                        ].map(({ icon: Icon, label, sub, color, bg, to }) => (
+                            <button
+                                key={label}
+                                onClick={() => navigate(to)}
+                                className="w-full flex items-center gap-3 p-2 rounded-sm hover:bg-stone-50 transition-colors text-left group"
+                            >
                                 <div className={`${bg} p-2 rounded-sm group-hover:scale-105 transition-transform`}>
                                     <Icon size={15} className={color} />
                                 </div>
