@@ -34,6 +34,7 @@ import DoctorBookmarks from './pages/doctor/DoctorBookmarks'
 import ReceptionDashboard from './pages/reception/ReceptionDashboard'
 import NurseBilling from './pages/nurse/NurseBilling'
 import NurseDispensing from './pages/nurse/NurseDispensing'
+import NurseInventory from './pages/nurse/NurseInventory'
 import NursePatients from './pages/nurse/NursePatients'
 
 // Shared
@@ -103,6 +104,7 @@ function AppRoutes() {
                 <Route element={<AppShell />}>
                     <Route path="/nurse" element={<ReceptionDashboard />} />
                     <Route path="/nurse/dispensing" element={<NurseDispensing />} />
+                    <Route path="/nurse/inventory" element={<NurseInventory />} />
                     <Route path="/nurse/patients" element={<NursePatients />} />
                     <Route path="/nurse/billing" element={<NurseBilling />} />
                     <Route path="/nurse/settings" element={<Settings />} />

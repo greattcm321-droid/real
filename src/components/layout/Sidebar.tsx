@@ -36,6 +36,7 @@ const navItems: Partial<Record<UserRole, NavItem[]>> = {
     nurse: [
         { to: '/nurse', icon: LayoutDashboard, label: '掛號大廳' },
         { to: '/nurse/dispensing', icon: Pill, label: '配藥管理' },
+        { to: '/nurse/inventory', icon: Package, label: '藥材庫存' },
         { to: '/nurse/billing', icon: Receipt, label: '收費結帳' },
         { to: '/nurse/patients', icon: Users, label: '病患庫' },
         { to: '/nurse/reports', icon: BarChart3, label: '營業報表' },
