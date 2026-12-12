@@ -97,7 +97,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
                         title={itemLabel}
                         className={({ isActive }) =>
                             `flex items-center rounded-lg px-3 py-1.5 transition-all border gap-0 hover:gap-1.5 group text-xs font-bold whitespace-nowrap
-                            ${isActive || role === 'admin' || role === 'super_admin' 
+                            ${isActive || role === 'clinic_admin' || role === 'super_admin' 
                                 ? 'bg-theme-primary/10 text-theme-primary border-theme-primary/20 gap-1.5' 
                                 : 'border-transparent text-theme-text-muted hover:bg-theme-surface-alt hover:text-theme-text'}`
                         }
@@ -107,7 +107,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
                                 <Icon size={15} className="shrink-0" />
                                 <span
                                     className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out
-                                        ${isActive || role === 'admin' || role === 'super_admin' 
+                                        ${isActive || role === 'clinic_admin' || role === 'super_admin' 
                                             ? 'max-w-[100px] opacity-100' 
                                             : 'max-w-0 opacity-0 group-hover:max-w-[100px] group-hover:opacity-100'}`}
                                 >
@@ -132,7 +132,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
                         title="系統設定"
                         className={({ isActive }) =>
                             `p-1.5 rounded-lg border transition-all text-theme-text-muted hover:text-theme-primary
-                            ${isActive || role === 'admin' || role === 'super_admin' ? 'bg-theme-primary/10 border-theme-primary/20 text-theme-primary' : 'border-transparent'}`
+                            ${isActive || role === 'clinic_admin' || role === 'super_admin' ? 'bg-theme-primary/10 border-theme-primary/20 text-theme-primary' : 'border-transparent'}`
                         }
                     >
                         <Settings size={15} />

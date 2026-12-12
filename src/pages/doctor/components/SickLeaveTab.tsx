@@ -56,7 +56,6 @@ export default function SickLeaveTab({
             next.endDate = calcEndDate(next.startDate, next.days);
         }
         onChange(next);
-        setSaved(false);
     };
 
     const handleToggleHalfDay = () => {
@@ -72,10 +71,8 @@ export default function SickLeaveTab({
         if (readOnly) return;
         if (isIssued) {
             onChange(null);
-            setSaved(false);
         } else {
             onChange({ startDate: today, days: 1, endDate: calcEndDate(today, 1), reason: diagnosis, isHalfDay: false, halfDaySession: 'morning' });
-            setSaved(false);
         }
     };
 
