@@ -42,6 +42,7 @@ interface TreatmentTabsProps {
     clinicPhone?: string;
     doctorRegNo?: string;
     clinicId?: string;
+    readOnly?: boolean;
     onPreviewPrescription?: () => void;
 }
 
@@ -81,12 +82,14 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
     clinicPhone,
     doctorRegNo,
     clinicId,
+    readOnly = false,
     onPreviewPrescription,
 }) => {
     const [activeTab, setActiveTab] = useState<'prescription' | 'acupuncture' | 'other' | 'images' | 'sickleave' | 'medicaldocs' | 'billing'>('prescription');
 
-    const updateAcupoint = (id: string, field: string, value: string) => onAcupointsChange(acupoints.map(a => a.id === id ? { ...a, [field]: value } : a));
+    const updateAcupoint = (id: string, field: string, value: string) => { if (readOnly) return; onAcupointsChange(acupoints.map(a => a.id === id ? { ...a, [field]: value } : a)); };
     const removeAcupoint = (id: string) => {
+        if (readOnly) return;
         const newAcupoints = acupoints.filter(a => a.id !== id);
         onAcupointsChange(newAcupoints.length > 0 ? newAcupoints : [{ id: Date.now().toString(), meridian: '', acupoint: '', method: '平', location: '雙' }]);
     };
@@ -115,12 +118,17 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
         );
     }, [formulaTotalDays]);
 
-    const toggleBillingItem = (id: string) => onBillingItemsChange(billingItems.map(item => item.id === id ? { ...item, active: !item.active } : item));
+    const toggleBillingItem = (id: string) => {
+        if (readOnly) return;
+        onBillingItemsChange(billingItems.map(item => item.id === id ? { ...item, active: !item.active } : item));
+    };
     const updateBillingQty = (id: string, qty: number) => {
+        if (readOnly) return;
         if (qty < 1) return;
         onBillingItemsChange(billingItems.map(item => item.id === id ? { ...item, qty } : item));
     };
     const updateBillingPrice = (id: string, price: number) => {
+        if (readOnly) return;
         if (price < 0) return;
         onBillingItemsChange(billingItems.map(item => item.id === id ? { ...item, price } : item));
     };
@@ -136,6 +144,7 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
     const [customQty, setCustomQty] = useState('1');
 
     const handleAddCustomBillingItem = () => {
+        if (readOnly) return;
         const name = customName.trim();
         if (!name) return;
         const price = parseFloat(customPrice) || 0;
@@ -155,6 +164,7 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
     };
 
     const handleRemoveBillingItem = (id: string) => {
+        if (readOnly) return;
         onBillingItemsChange(billingItems.filter(item => item.id !== id));
     };
 
@@ -162,6 +172,7 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
     const newAcupointIdRef = useRef<string | null>(null);
 
     const handleAddAcupoint = () => {
+        if (readOnly) return;
         const newId = Date.now().toString();
         newAcupointIdRef.current = newId;
         onAcupointsChange([
@@ -222,6 +233,7 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                         onTotalDaysChange={handleTotalDaysChange}
                         highlight={highlightPrescription}
                         clinicId={clinicId}
+                        readOnly={readOnly}
                         onPreviewPrescription={onPreviewPrescription}
                     />
                 )}
@@ -236,44 +248,48 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                 <div key={a.id} className="flex gap-2 items-center p-1 rounded-lg hover:bg-theme-bg">
                                     <input 
                                         type="text" 
-                                        className="flex-[2] min-w-[100px] bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none" 
+                                        className="flex-[2] min-w-[100px] bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" 
                                         placeholder="經絡..." 
                                         value={a.meridian} 
                                         onChange={(e) => updateAcupoint(a.id, 'meridian', e.target.value)} 
                                         onKeyDown={handleAcupointKeyDown}
+                                        disabled={readOnly}
                                         
                                     />
                                     <input 
                                         type="text" 
-                                        className="flex-[2] min-w-[100px] bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none" 
+                                        className="flex-[2] min-w-[100px] bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" 
                                         placeholder="穴位..." 
                                         value={a.acupoint} 
                                         onChange={(e) => updateAcupoint(a.id, 'acupoint', e.target.value)} 
                                         onKeyDown={handleAcupointKeyDown}
+                                        disabled={readOnly}
                                       ref={el => { if (el && newAcupointIdRef.current === a.id) { el.focus(); newAcupointIdRef.current = null; } }}
                                     />
                                     <select 
-                                        className="w-[80px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none" 
+                                        className="w-[80px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" 
                                         value={a.method} 
                                         onChange={(e) => updateAcupoint(a.id, 'method', e.target.value)}
                                         onKeyDown={handleAcupointKeyDown}
+                                        disabled={readOnly}
                                     >
                                         {METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                                     </select>
                                     <select 
-                                        className="w-[80px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none" 
+                                        className="w-[80px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" 
                                         value={a.location} 
                                         onChange={(e) => updateAcupoint(a.id, 'location', e.target.value)}
                                         onKeyDown={handleAcupointKeyDown}
+                                        disabled={readOnly}
                                     >
                                         {LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
                                     </select>
-                                    <button onClick={() => removeAcupoint(a.id)} className="w-[35px] shrink-0 text-theme-text-muted hover:text-red-600 hover:bg-red-50 p-1 rounded flex justify-center">
+                                    <button onClick={() => removeAcupoint(a.id)} disabled={readOnly} className="w-[35px] shrink-0 text-theme-text-muted hover:text-red-600 hover:bg-red-50 p-1 rounded flex justify-center disabled:opacity-40 disabled:pointer-events-none">
                                         <Trash2 size={14} />
                                     </button>
                                 </div>
                             ))}
-                            <button onClick={() => onAcupointsChange([...acupoints, { id: Date.now().toString(), meridian: '', acupoint: '', method: '平', location: '-' }])} className="mt-2 text-theme-primary hover:bg-theme-primary/10 text-xs flex items-center gap-1 px-3 py-1.5 rounded-sm border border-dashed border-theme-primary/40 w-full justify-center font-bold">
+                            <button onClick={() => onAcupointsChange([...acupoints, { id: Date.now().toString(), meridian: '', acupoint: '', method: '平', location: '-' }])} disabled={readOnly} className="mt-2 text-theme-primary hover:bg-theme-primary/10 text-xs flex items-center gap-1 px-3 py-1.5 rounded-sm border border-dashed border-theme-primary/40 w-full justify-center font-bold disabled:opacity-40 disabled:pointer-events-none">
                                 <Plus size={14} /> 新增穴位
                             </button>
                         </div>
@@ -321,10 +337,11 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                                 <input
                                                     type="number"
                                                     min="0"
-                                                    className="w-12 bg-transparent border-b border-dashed border-theme-border focus:border-theme-primary text-theme-text font-bold text-[10px] outline-none text-center"
+                                                    className="w-12 bg-transparent border-b border-dashed border-theme-border focus:border-theme-primary text-theme-text font-bold text-[10px] outline-none text-center disabled:opacity-70"
                                                     value={item.price}
                                                     onClick={e => e.stopPropagation()}
                                                     onChange={(e) => updateBillingPrice(item.id, parseFloat(e.target.value) || 0)}
+                                                    disabled={readOnly}
                                                 />
                                                 <span>/ {item.name === '中藥' ? '日' : '次'}</span>
                                             </div>
@@ -340,14 +357,14 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                         {item.editableQty && item.name !== '中藥' && item.active && (
                                             <div className="flex items-center gap-1.5 bg-theme-bg rounded p-1 border border-theme-border">
                                                 <span className="text-theme-text-muted text-[10px] pl-1 font-bold">數量:</span>
-                                                <input type="number" min="1" className="w-8 bg-transparent text-center text-theme-text font-bold text-xs focus:outline-none" value={item.qty} onChange={(e) => updateBillingQty(item.id, parseInt(e.target.value) || 1)} />
+                                                <input type="number" min="1" className="w-8 bg-transparent text-center text-theme-text font-bold text-xs focus:outline-none disabled:opacity-70" value={item.qty} onChange={(e) => updateBillingQty(item.id, parseInt(e.target.value) || 1)} disabled={readOnly} />
                                             </div>
                                         )}
                                         <div className={`font-mono font-bold text-base w-12 text-right ${item.active ? 'text-theme-text' : 'text-theme-text-muted'}`}>
                                             ${item.price * (item.active ? item.qty : 1)}
                                         </div>
                                         {item.id.startsWith('custom_') && (
-                                            <button onClick={() => handleRemoveBillingItem(item.id)} className="p-1 text-theme-text-muted hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="刪除">
+                                            <button onClick={() => handleRemoveBillingItem(item.id)} disabled={readOnly} className="p-1 text-theme-text-muted hover:text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none" title="刪除">
                                                 <Trash2 size={14} />
                                             </button>
                                         )}
@@ -370,13 +387,15 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                 <div className="flex rounded-sm border border-theme-border overflow-hidden shrink-0">
                                     <button
                                         onClick={() => onDiscountChange({ ...discount, type: 'percentage' })}
-                                        className={'flex items-center gap-1 px-3 py-2 text-xs font-bold transition-all ' + (discount.type === 'percentage' ? 'bg-theme-primary text-white' : 'bg-theme-bg text-theme-text-muted hover:bg-theme-surface-alt')}
+                                        disabled={readOnly}
+                                        className={'flex items-center gap-1 px-3 py-2 text-xs font-bold transition-all disabled:opacity-40 disabled:pointer-events-none ' + (discount.type === 'percentage' ? 'bg-theme-primary text-white' : 'bg-theme-bg text-theme-text-muted hover:bg-theme-surface-alt')}
                                     >
                                         <Percent size={12} /> %
                                     </button>
                                     <button
                                         onClick={() => onDiscountChange({ ...discount, type: 'fixed' })}
-                                        className={'flex items-center gap-1 px-3 py-2 text-xs font-bold transition-all ' + (discount.type === 'fixed' ? 'bg-theme-primary text-white' : 'bg-theme-bg text-theme-text-muted hover:bg-theme-surface-alt')}
+                                        disabled={readOnly}
+                                        className={'flex items-center gap-1 px-3 py-2 text-xs font-bold transition-all disabled:opacity-40 disabled:pointer-events-none ' + (discount.type === 'fixed' ? 'bg-theme-primary text-white' : 'bg-theme-bg text-theme-text-muted hover:bg-theme-surface-alt')}
                                     >
                                         <DollarSign size={12} /> $
                                     </button>
@@ -384,10 +403,11 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                 <input
                                     type="number"
                                     min="0"
-                                    className="flex-1 text-sm font-mono font-bold text-right bg-theme-bg border border-theme-border rounded-sm px-3 py-2 focus:border-theme-primary outline-none"
+                                    className="flex-1 text-sm font-mono font-bold text-right bg-theme-bg border border-theme-border rounded-sm px-3 py-2 focus:border-theme-primary outline-none disabled:opacity-70"
                                     value={discount.value || ''}
                                     onChange={e => onDiscountChange({ ...discount, value: parseFloat(e.target.value) || 0 })}
                                     placeholder="0"
+                                    disabled={readOnly}
                                 />
                                 <span className="text-xs font-bold text-theme-text-muted shrink-0">
                                     {discount.type === 'percentage' ? '％ 折扣' : '元 折扣'}
@@ -424,7 +444,8 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                     onChange={e => setCustomName(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') handleAddCustomBillingItem(); }}
                                     placeholder="項目名稱..."
-                                    className="flex-1 min-w-[140px] bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text focus:border-theme-primary outline-none"
+                                    disabled={readOnly}
+                                    className="flex-1 min-w-[140px] bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                                 <input
                                     type="number"
@@ -432,7 +453,8 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                     onChange={e => setCustomPrice(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') handleAddCustomBillingItem(); }}
                                     placeholder="價錢"
-                                    className="w-24 bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text font-mono text-right focus:border-theme-primary outline-none"
+                                    disabled={readOnly}
+                                    className="w-24 bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text font-mono text-right focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                                 <input
                                     type="number"
@@ -441,11 +463,12 @@ const TreatmentTabs: React.FC<TreatmentTabsProps> = ({
                                     onChange={e => setCustomQty(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') handleAddCustomBillingItem(); }}
                                     placeholder="數量"
-                                    className="w-20 bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text font-mono text-center focus:border-theme-primary outline-none"
+                                    disabled={readOnly}
+                                    className="w-20 bg-theme-surface border border-theme-border rounded-sm px-3 py-2 text-sm font-bold text-theme-text font-mono text-center focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                                 <button
                                     onClick={handleAddCustomBillingItem}
-                                    disabled={!customName.trim()}
+                                    disabled={!customName.trim() || readOnly}
                                     className="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-theme-primary hover:bg-theme-primary/90 rounded-sm transition-all disabled:opacity-50"
                                 >
                                     <Plus size={14} /> 新增

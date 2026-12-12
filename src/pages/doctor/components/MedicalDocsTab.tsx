@@ -9,12 +9,14 @@ interface Props {
     patient?: Patient | null;
     doctorName?: string;
     clinicName?: string;
+    readOnly?: boolean;
 }
 
 export default function MedicalDocsTab({
     data,
     onChange,
     patient,
+    readOnly = false,
 }: Props) {
     const [activeDoc, setActiveDoc] = useState<'pregnancy' | 'referral'>('pregnancy');
 
@@ -22,11 +24,13 @@ export default function MedicalDocsTab({
     const today = new Date().toISOString().slice(0, 10);
 
     const updatePregnancy = (patch: Partial<NonNullable<MedicalDocumentsData['pregnancyCert']>>) => {
+        if (readOnly) return;
         const existing = current.pregnancyCert ?? { weeks: 0, edd: '', createdAt: today };
         onChange({ ...current, pregnancyCert: { ...existing, ...patch } });
     };
 
     const updateReferral = (patch: Partial<NonNullable<MedicalDocumentsData['referralLetter']>>) => {
+        if (readOnly) return;
         const existing = current.referralLetter ?? { specialty: '', reason: '', createdAt: today };
         onChange({ ...current, referralLetter: { ...existing, ...patch } });
     };
@@ -78,8 +82,9 @@ export default function MedicalDocsTab({
                                     max="45"
                                     value={current.pregnancyCert?.weeks ?? ''}
                                     onChange={e => updatePregnancy({ weeks: parseInt(e.target.value) || 0 })}
+                                    disabled={readOnly}
                                     placeholder="如：12"
-                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
@@ -90,7 +95,8 @@ export default function MedicalDocsTab({
                                     type="date"
                                     value={current.pregnancyCert?.edd ?? ''}
                                     onChange={e => updatePregnancy({ edd: e.target.value })}
-                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                    disabled={readOnly}
+                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                             </div>
                         </div>
@@ -112,8 +118,9 @@ export default function MedicalDocsTab({
                                 type="text"
                                 value={current.referralLetter?.specialty ?? ''}
                                 onChange={e => updateReferral({ specialty: e.target.value })}
+                                disabled={readOnly}
                                 placeholder="如：骨科、婦產科..."
-                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                             />
                         </div>
                         <div className="flex flex-col gap-1.5">
@@ -121,9 +128,10 @@ export default function MedicalDocsTab({
                             <textarea
                                 value={current.referralLetter?.reason ?? ''}
                                 onChange={e => updateReferral({ reason: e.target.value })}
+                                disabled={readOnly}
                                 placeholder="說明轉介原因及臨床觀察..."
                                 rows={3}
-                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none resize-none"
+                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none resize-none disabled:opacity-70"
                             />
                         </div>
                         <div className="bg-theme-bg/50 rounded-lg p-3 text-xs text-theme-text-muted">

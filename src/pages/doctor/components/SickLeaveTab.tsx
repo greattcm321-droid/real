@@ -14,6 +14,7 @@ interface Props {
     clinicPhone?: string;
     doctorRegNo?: string;
     diagnosis?: string;
+    readOnly?: boolean;
 }
 
 function calcEndDate(start: string, days: number): string {
@@ -33,6 +34,7 @@ export default function SickLeaveTab({
     clinicPhone = '',
     doctorRegNo = '',
     diagnosis = '',
+    readOnly = false,
 }: Props) {
     const [printData, setPrintData] = useState<SickLeavePrintData | null>(null);
     const [saved, setSaved] = useState(false);
@@ -49,6 +51,7 @@ export default function SickLeaveTab({
     const current: SickLeaveData = data ?? { startDate: today, days: 1, endDate: calcEndDate(today, 1), reason: diagnosis, isHalfDay: false, halfDaySession: 'morning' };
 
     const update = (patch: Partial<SickLeaveData>) => {
+        if (readOnly) return;
         const next = { ...current, ...patch };
         if (patch.startDate !== undefined || patch.days !== undefined) {
             next.endDate = calcEndDate(next.startDate, next.days);
@@ -67,6 +70,7 @@ export default function SickLeaveTab({
     };
 
     const handleToggleIssue = () => {
+        if (readOnly) return;
         if (isIssued) {
             onChange(null);
             setSaved(false);
@@ -119,7 +123,8 @@ export default function SickLeaveTab({
                             type="checkbox"
                             checked={isIssued}
                             onChange={handleToggleIssue}
-                            className="w-4 h-4 rounded border-theme-border text-theme-primary focus:ring-theme-primary cursor-pointer"
+                            disabled={readOnly}
+                            className="w-4 h-4 rounded border-theme-border text-theme-primary focus:ring-theme-primary cursor-pointer disabled:opacity-50"
                         />
                         <span className="text-xs font-bold text-theme-text">開發病假</span>
                     </label>
@@ -137,7 +142,8 @@ export default function SickLeaveTab({
                                         type="date"
                                         value={current.startDate}
                                         onChange={e => update({ startDate: e.target.value })}
-                                        className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                        disabled={readOnly}
+                                        className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                     />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
@@ -148,6 +154,7 @@ export default function SickLeaveTab({
                                                 <button
                                                     type="button"
                                                     onClick={() => update({ halfDaySession: 'morning' })}
+                                                    disabled={readOnly}
                                                     className={`flex-1 py-2 text-sm font-bold rounded transition-all ${current.halfDaySession === 'morning' ? 'bg-theme-primary text-white border border-theme-primary' : 'bg-theme-bg border border-theme-border text-theme-text hover:bg-theme-surface-alt'}`}
                                                 >
                                                     上午
@@ -155,6 +162,7 @@ export default function SickLeaveTab({
                                                 <button
                                                     type="button"
                                                     onClick={() => update({ halfDaySession: 'afternoon' })}
+                                                    disabled={readOnly}
                                                     className={`flex-1 py-2 text-sm font-bold rounded transition-all ${current.halfDaySession === 'afternoon' ? 'bg-theme-primary text-white border border-theme-primary' : 'bg-theme-bg border border-theme-border text-theme-text hover:bg-theme-surface-alt'}`}
                                                 >
                                                     下午
@@ -170,7 +178,8 @@ export default function SickLeaveTab({
                                                 max="365"
                                                 value={current.days}
                                                 onChange={e => update({ days: Math.max(1, parseInt(e.target.value) || 1) })}
-                                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                                disabled={readOnly}
+                                                className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                             />
                                         </>
                                     )}
@@ -182,7 +191,8 @@ export default function SickLeaveTab({
                                             type="checkbox"
                                             checked={current.isHalfDay || false}
                                             onChange={handleToggleHalfDay}
-                                            className="w-4 h-4 rounded border-theme-border text-theme-primary focus:ring-theme-primary cursor-pointer"
+                                            disabled={readOnly}
+                                            className="w-4 h-4 rounded border-theme-border text-theme-primary focus:ring-theme-primary cursor-pointer disabled:opacity-50"
                                         />
                                         <span className="text-xs font-bold text-theme-text">半日病假</span>
                                     </label>
@@ -195,13 +205,15 @@ export default function SickLeaveTab({
                                     type="text"
                                     value={current.reason}
                                     onChange={e => update({ reason: e.target.value })}
+                                    disabled={readOnly}
                                     placeholder={diagnosis || '如：感冒、腰痛...'}
-                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none"
+                                    className="bg-theme-bg border border-theme-border rounded px-3 py-2 text-sm text-theme-text focus:border-theme-primary outline-none disabled:opacity-70"
                                 />
                                 {diagnosis && current.reason !== diagnosis && (
                                     <button
                                         onClick={() => update({ reason: diagnosis })}
-                                        className="text-[10px] text-theme-primary font-bold self-start hover:underline"
+                                        disabled={readOnly}
+                                        className="text-[10px] text-theme-primary font-bold self-start hover:underline disabled:opacity-40 disabled:pointer-events-none"
                                     >
                                         套用中醫診斷：{diagnosis}
                                     </button>

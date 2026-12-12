@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     Loader2, ArrowLeft, History, CheckCircle2,
-    X, Save, AlertTriangle, User, Plus, ChevronLeft, ChevronRight,
+    X, Save, AlertTriangle, User, Plus, ChevronLeft, ChevronRight, Lock,
     FileText, Pill, Receipt, ChevronDown, ChevronUp
 } from 'lucide-react';
 import PatientBanner from './components/PatientBanner';
@@ -100,6 +100,8 @@ export default function ConsultationView() {
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showCloseConfirm, setShowCloseConfirm] = useState<string | null>(null);
+    const [showUnlockConfirm, setShowUnlockConfirm] = useState(false);
+    const [unlockedTabs, setUnlockedTabs] = useState<Set<string>>(new Set());
 
     // Layout States
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -118,6 +120,9 @@ export default function ConsultationView() {
     });
 
     const activeSession = sessions[activeTabId];
+
+    // 已完成診症預設唯讀，按「修訂病歷」確認後解鎖
+    const isLocked = !!activeSession && activeSession.appointment.status === 'completed' && !unlockedTabs.has(activeTabId);
 
     // 解析脈診字串到 6 格狀態
     const parsePulseString = (pulseStr: string) => {
@@ -171,10 +176,17 @@ export default function ConsultationView() {
     // Reset selected history record when tab changes
     useEffect(() => {
         setSelectedHistoryIndex(null);
+        setShowUnlockConfirm(false);
     }, [activeTabId]);
 
     const updateActiveSession = (update: any) => {
-        if (activeTabId) updateSession(activeTabId, update);
+        if (!activeTabId || isLocked) return;
+        updateSession(activeTabId, update);
+    };
+
+    const handleUnlockConfirm = () => {
+        setUnlockedTabs(prev => new Set(prev).add(activeTabId));
+        setShowUnlockConfirm(false);
     };
 
     const handleCloseTab = (id: string, e: React.MouseEvent) => {
@@ -190,7 +202,7 @@ export default function ConsultationView() {
 
     // Quick add herb from drawer
     const handleQuickAddHerb = (herb: any) => {
-        if (!activeSession) return;
+        if (!activeSession || isLocked) return;
         const updatedFormulas = [...activeSession.formulas];
         if (updatedFormulas.length === 0) {
             updatedFormulas.push({ id: `formula_${Date.now()}`, name: '處方 1', days: 3, dosesPerDay: 2, herbs: [] });
@@ -227,7 +239,7 @@ export default function ConsultationView() {
 
     // Clone historical recipe
     const handleApplyHistory = (hist: Consultation, mode: 'all' | 'prescription' | 'acupuncture' | 'notes' = 'all') => {
-        if (!activeSession) return;
+        if (!activeSession || isLocked) return;
         const updates: any = {};
 
         if (mode === 'all' || mode === 'notes') {
@@ -271,13 +283,14 @@ export default function ConsultationView() {
     };
 
     const handlePatientUpdate = async (updatedFields: Partial<Patient>) => {
+        if (isLocked) return;
         if (!activeSession?.patient?.id) return;
         await patientService.update(activeSession.patient.id, updatedFields);
         updateActiveSession((prev: any) => ({ ...prev, patient: { ...prev.patient, ...updatedFields } }));
     };
 
     const handleSave = async (isClosing: boolean) => {
-        if (!activeSession) return;
+        if (!activeSession || isLocked) return;
         setShowConfirmModal(false);
         setSaving(true);
 
@@ -457,10 +470,10 @@ for (const formula of activeSession.formulas) {
                     <button onClick={() => setShowHistoryModal(true)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-theme-surface border border-theme-border text-theme-text rounded hover:bg-theme-bg transition-all shadow-xs">
                         <History size={14} /> 歷史總覽
                     </button>
-                    <button onClick={() => handleSave(false)} disabled={saving || !activeSession} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-theme-surface border border-theme-primary text-theme-primary rounded hover:bg-theme-primary/5 transition-all shadow-xs disabled:opacity-50">
+                    <button onClick={() => handleSave(false)} disabled={saving || !activeSession || isLocked} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-theme-surface border border-theme-primary text-theme-primary rounded hover:bg-theme-primary/5 transition-all shadow-xs disabled:opacity-50">
                         {saving ? <Loader2 size={12} className="animate-spin" /> : <Save size={14} />} 暫存病歷
                     </button>
-                    <button onClick={() => setShowConfirmModal(true)} disabled={saving || !activeSession} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-theme-primary text-white rounded hover:bg-theme-primary/90 transition-all shadow-xs disabled:opacity-50">
+                    <button onClick={() => setShowConfirmModal(true)} disabled={saving || !activeSession || isLocked} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-theme-primary text-white rounded hover:bg-theme-primary/90 transition-all shadow-xs disabled:opacity-50">
                         <CheckCircle2 size={14} /> 結束看診
                     </button>
                 </div>
@@ -470,21 +483,38 @@ for (const formula of activeSession.formulas) {
             {activeSession ? (
                 <div className="flex-1 flex flex-col overflow-hidden bg-theme-bg">
 
+                    {/* Completed consultation read-only banner */}
+                    {isLocked && (
+                        <div className="shrink-0 flex items-center justify-between gap-4 px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 no-print">
+                            <div className="flex items-center gap-2 text-amber-600">
+                                <Lock size={14} />
+                                <span className="text-xs font-bold">已完成診症（唯讀）— 病歷已封存，不可編輯</span>
+                            </div>
+                            <button
+                                onClick={() => setShowUnlockConfirm(true)}
+                                className="flex items-center gap-1 px-3 py-1 text-xs font-bold text-amber-600 border border-amber-500/50 hover:bg-amber-500 hover:text-white rounded transition-colors"
+                            >
+                                <Lock size={12} /> 修訂病歷
+                            </button>
+                        </div>
+                    )}
+
                     {/* Top Half */}
                     <div className="flex-1 grid lg:grid-cols-[70%_30%] min-h-0 border-b border-theme-border">
                         <div className="border-r border-theme-border p-4 flex flex-col gap-4 bg-theme-surface-alt/5 min-w-0">
                             <div className="bg-theme-surface border border-theme-border rounded-lg p-2 shadow-xs shrink-0">
-                                <PatientBanner patient={activeSession.patient} loading={false} onPatientUpdate={handlePatientUpdate} />
+                                <PatientBanner patient={activeSession.patient} loading={false} onPatientUpdate={handlePatientUpdate} readOnly={isLocked} />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4 flex-1 min-h-0">
                                 <div className="bg-theme-surface border border-theme-border rounded-lg p-3 shadow-xs flex flex-col gap-2">
                                     <label className="text-sm font-bold text-theme-text-muted uppercase tracking-wider shrink-0">現在症</label>
                                     <textarea
-                                        className="text-lg font-medium resize-none w-full bg-theme-bg border border-theme-border rounded-lg p-2.5 text-theme-text outline-none transition-all duration-300 focus:border-theme-primary flex-1 min-h-[120px]"
+                                        className="text-lg font-medium resize-none w-full bg-theme-bg border border-theme-border rounded-lg p-2.5 text-theme-text outline-none transition-all duration-300 focus:border-theme-primary flex-1 min-h-[120px] disabled:opacity-70"
                                         value={activeSession.notes.present_illness || ''}
                                         onChange={e => updateActiveSession((prev: any) => ({ ...prev, notes: { ...prev.notes, present_illness: e.target.value } }))}
                                         placeholder="請記錄病患的現病史起因、經過、現狀等..."
+                                        disabled={isLocked}
                                     />
                                 </div>
 
@@ -509,10 +539,11 @@ for (const formula of activeSession.formulas) {
                                                         </div>
                                                         <input
                                                             type="text"
-                                                            className="py-2 text-sm h-10 w-full bg-theme-bg border border-theme-border rounded-lg px-3 text-theme-text outline-none focus:border-theme-primary transition-colors"
+                                                            className="py-2 text-sm h-10 w-full bg-theme-bg border border-theme-border rounded-lg px-3 text-theme-text outline-none focus:border-theme-primary transition-colors disabled:opacity-70"
                                                             value={(activeSession.notes as Record<string, string>)[field.key] || ''}
                                                             onChange={e => updateActiveSession((prev: any) => ({ ...prev, notes: { ...prev.notes, [field.key]: e.target.value } }))}
                                                             placeholder={field.placeholder}
+                                                            disabled={isLocked}
                                                         />
                                                         {isPulseExpanded && (
                                                             <>
@@ -567,10 +598,11 @@ for (const formula of activeSession.formulas) {
                                                     <label className="text-xs font-bold text-theme-text-muted">{field.label}</label>
                                                     <input
                                                         type="text"
-                                                        className="py-2 text-sm h-10 w-full bg-theme-bg border border-theme-border rounded-lg px-3 text-theme-text outline-none focus:border-theme-primary transition-colors"
+                                                        className="py-2 text-sm h-10 w-full bg-theme-bg border border-theme-border rounded-lg px-3 text-theme-text outline-none focus:border-theme-primary transition-colors disabled:opacity-70"
                                                         value={(activeSession.notes as Record<string, string>)[field.key] || ''}
                                                         onChange={e => updateActiveSession((prev: any) => ({ ...prev, notes: { ...prev.notes, [field.key]: e.target.value } }))}
                                                         placeholder={field.placeholder}
+                                                        disabled={isLocked}
                                                     />
                                                 </div>
                                             );
@@ -641,6 +673,7 @@ for (const formula of activeSession.formulas) {
                                 clinicAddress={clinic?.address || ''} clinicPhone={clinic?.phone || ''}
                                 doctorRegNo={doctorRegNo}
                                 clinicId={activeClinicId}
+                                readOnly={isLocked}
                                 onPreviewPrescription={() => setPrintType('prescription')}
                             />
                         </div>
@@ -712,6 +745,13 @@ for (const formula of activeSession.formulas) {
                 isOpen={showConfirmModal} icon={CheckCircle2} iconColor="text-theme-primary" title="確認結束看診？"
                 desc="結束後病歷將封存並發送至前台。" cancelText="返回" confirmText="確定結束" confirmColor="bg-theme-primary"
                 onCancel={() => setShowConfirmModal(false)} onConfirm={() => handleSave(true)}
+            />
+
+            <ActionModal
+                isOpen={showUnlockConfirm} icon={Lock} iconColor="text-amber-500" title="確認修訂病歷？"
+                desc="此診症已完成封存，修訂將解鎖所有欄位，修改後需重新暫存或結束看診。"
+                cancelText="取消" confirmText="確認解鎖" confirmColor="bg-amber-500"
+                onCancel={() => setShowUnlockConfirm(false)} onConfirm={handleUnlockConfirm}
             />
 
             {/* Legacy History Modal */}

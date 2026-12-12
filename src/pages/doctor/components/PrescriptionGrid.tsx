@@ -22,6 +22,7 @@ interface PrescriptionGridProps {
     onTotalDaysChange: (totalDays: number) => void;
     highlight?: boolean;
     clinicId?: string;
+    readOnly?: boolean;
     onPreviewPrescription?: () => void;
 }
 
@@ -37,6 +38,7 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
     onTotalDaysChange,
     highlight,
     clinicId = '',
+    readOnly = false,
     onPreviewPrescription,
 }) => {
     const [activeFormulaId, setActiveFormulaId] = useState('');
@@ -312,7 +314,7 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                             )}
                         </div>
                     ))}
-                    <button onClick={addFormula} className="px-2 py-1 rounded text-xs text-theme-text-muted border border-dashed border-theme-border hover:text-theme-primary hover:border-theme-primary flex items-center gap-1 transition-colors shrink-0">
+                    <button onClick={addFormula} disabled={readOnly} className="px-2 py-1 rounded text-xs text-theme-text-muted border border-dashed border-theme-border hover:text-theme-primary hover:border-theme-primary flex items-center gap-1 transition-colors shrink-0 disabled:opacity-40 disabled:pointer-events-none">
                         <Plus size={12} /> 新增方劑
                     </button>
                 </div>
@@ -340,7 +342,7 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                             onChange={e => setHerbSearch(e.target.value)}
                             onFocus={() => { if (searchResults.length > 0) setShowSearchResults(true); }}
                             placeholder="搜尋藥品..."
-                            disabled={!selectedLibraryId}
+                            disabled={!selectedLibraryId || readOnly}
                             className="w-28 pl-6 pr-2 py-0.5 bg-theme-bg border border-theme-border rounded text-xs text-theme-text font-bold focus:border-theme-primary outline-none disabled:opacity-40"
                         />
                         {showSearchResults && (
@@ -367,11 +369,11 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                 <div className="flex items-center gap-4 ml-auto shrink-0">
                     <div className="flex items-center gap-1.5">
                         <label className="text-[11px] font-bold text-theme-text-muted whitespace-nowrap">日數:</label>
-                        <input type="number" min="1" value={activeFormula.days} onChange={(e) => updateFormulaMeta('days', parseInt(e.target.value) || 1)} className="w-12 px-1.5 py-0.5 bg-theme-bg border border-theme-border rounded text-xs text-theme-text font-bold text-center focus:border-theme-primary outline-none" />
+                        <input type="number" min="1" value={activeFormula.days} onChange={(e) => updateFormulaMeta('days', parseInt(e.target.value) || 1)} disabled={readOnly} className="w-12 px-1.5 py-0.5 bg-theme-bg border border-theme-border rounded text-xs text-theme-text font-bold text-center focus:border-theme-primary outline-none disabled:opacity-70" />
                     </div>
                     <div className="flex items-center gap-1.5">
                         <label className="text-[11px] font-bold text-theme-text-muted whitespace-nowrap">次/日:</label>
-                        <input type="number" min="1" value={activeFormula.dosesPerDay} onChange={(e) => updateFormulaMeta('dosesPerDay', parseInt(e.target.value) || 1)} className="w-12 px-1.5 py-0.5 bg-theme-bg border border-theme-border rounded text-xs text-theme-text font-bold text-center focus:border-theme-primary outline-none" />
+                        <input type="number" min="1" value={activeFormula.dosesPerDay} onChange={(e) => updateFormulaMeta('dosesPerDay', parseInt(e.target.value) || 1)} disabled={readOnly} className="w-12 px-1.5 py-0.5 bg-theme-bg border border-theme-border rounded text-xs text-theme-text font-bold text-center focus:border-theme-primary outline-none disabled:opacity-70" />
                     </div>
                     <div className="text-[11px] font-bold text-theme-primary bg-theme-primary/10 px-2 py-0.5 rounded border border-theme-primary/20 whitespace-nowrap">
                         共 {activeFormula.days * activeFormula.dosesPerDay} 包
@@ -392,22 +394,25 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                             <input
                                 id={`herb-name-${activeFormula.id}-${index}`}
                                 type="text"
-                                className="w-24 shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-xs text-theme-text font-bold focus:border-theme-primary outline-none"
+                                className="w-24 shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-xs text-theme-text font-bold focus:border-theme-primary outline-none disabled:opacity-70"
                                 value={herb.name}
                                 onChange={(e) => updateHerb(herb.id, 'name', e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(e, index, 'name')}
                                 autoComplete="off"
                                 placeholder="藥名..."
+                                disabled={readOnly}
                             />
                             <select
-                                className={`w-[70px] shrink-0 ${fc.bg} border border-theme-border rounded px-1 py-1 text-xs ${fc.text} font-bold text-center outline-none cursor-pointer appearance-none`}
+                                className={`w-[70px] shrink-0 ${fc.bg} border border-theme-border rounded px-1 py-1 text-xs ${fc.text} font-bold text-center outline-none cursor-pointer appearance-none disabled:opacity-70`}
                                 title={herb.form}
                                 value={herb.libraryId}
                                 onChange={(e) => {
+                                    if (readOnly) return;
                                     const lib = herbLibraries.find(l => l.id === e.target.value);
                                     const newFormulas = formulas.map(f => f.id === activeFormulaId ? { ...f, herbs: f.herbs.map(h => h.id === herb.id ? { ...h, libraryId: e.target.value, form: lib?.name || '', category: lib?.category || '', isDosageUnconfirmed: true } : h) } : f);
                                     onChange(newFormulas);
                                 }}
+                                disabled={readOnly}
                             >
                                 <option value="">—</option>
                                 {herbLibraries.map(lib => (
@@ -417,26 +422,28 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                             <input
                                 id={`herb-dosage-${activeFormula.id}-${index}`}
                                 type="number"
-                                className={`w-[50px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-xs focus:border-theme-primary text-right outline-none ${herb.isDosageUnconfirmed ? 'text-theme-text-muted font-normal' : 'text-theme-text font-bold'}`}
+                                className={`w-[50px] shrink-0 bg-theme-surface border border-theme-border rounded px-2 py-1 text-xs focus:border-theme-primary text-right outline-none disabled:opacity-70 ${herb.isDosageUnconfirmed ? 'text-theme-text-muted font-normal' : 'text-theme-text font-bold'}`}
                                 value={herb.dosage}
                                 onChange={(e) => {
+                                    if (readOnly) return;
                                     const newFormulas = formulas.map(f => f.id === activeFormulaId ? { ...f, herbs: f.herbs.map(h => h.id === herb.id ? { ...h, dosage: e.target.value, isDosageUnconfirmed: false } : h) } : f);
                                     onChange(newFormulas);
                                 }}
                                 onKeyDown={(e) => handleKeyDown(e, index, 'dosage')}
                                 placeholder="用量"
+                                disabled={readOnly}
                             />
-                            <select tabIndex={-1} className="w-[45px] shrink-0 bg-theme-surface border border-theme-border rounded px-1 py-1 text-xs text-theme-text focus:border-theme-primary outline-none" value={herb.unit} onChange={(e) => updateHerb(herb.id, 'unit', e.target.value)}>
+                            <select tabIndex={-1} className="w-[45px] shrink-0 bg-theme-surface border border-theme-border rounded px-1 py-1 text-xs text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" value={herb.unit} onChange={(e) => updateHerb(herb.id, 'unit', e.target.value)} disabled={readOnly}>
                                 {UNITS.map(u => <option key={u} value={u}>{u}</option>)}
                             </select>
-                            <select tabIndex={-1} className="w-[65px] shrink-0 bg-theme-surface border border-theme-border rounded px-1 py-1 text-xs text-theme-text focus:border-theme-primary outline-none" value={herb.instruction} onChange={(e) => updateHerb(herb.id, 'instruction', e.target.value)}>
+                            <select tabIndex={-1} className="w-[65px] shrink-0 bg-theme-surface border border-theme-border rounded px-1 py-1 text-xs text-theme-text focus:border-theme-primary outline-none disabled:opacity-70" value={herb.instruction} onChange={(e) => updateHerb(herb.id, 'instruction', e.target.value)} disabled={readOnly}>
                                 {INSTRUCTIONS.map(i => <option key={i} value={i}>{i}</option>)}
                             </select>
                             {herb.safeLimit !== '無' && (
                                 <span className="text-red-500 font-bold text-[10px] shrink-0" title={`警告: ${herb.safeLimit}`}>⚠️</span>
                             )}
                         </div>
-                        <button tabIndex={-1} onClick={() => removeHerb(herb.id)} className="w-[20px] h-[20px] shrink-0 text-theme-text-muted hover:text-red-500 hover:bg-red-50 rounded-full flex justify-center items-center transition-colors">
+                        <button tabIndex={-1} onClick={() => removeHerb(herb.id)} disabled={readOnly} className="w-[20px] h-[20px] shrink-0 text-theme-text-muted hover:text-red-500 hover:bg-red-50 rounded-full flex justify-center items-center transition-colors disabled:opacity-30 disabled:pointer-events-none">
                             <Trash2 size={12} />
                         </button>
                     </div>
@@ -451,13 +458,13 @@ const PrescriptionGrid: React.FC<PrescriptionGridProps> = ({
                         <label className="text-[11px] font-bold text-theme-primary flex items-center gap-1.5">
                             <ClipboardCheck size={12} /> 醫囑
                         </label>
-                        <textarea value={advice} onChange={(e) => onAdviceChange(e.target.value)} className="w-full h-16 bg-theme-surface border border-theme-border rounded-sm p-2 text-xs text-theme-text outline-none resize-none" placeholder="醫囑..." />
+                        <textarea value={advice} onChange={(e) => onAdviceChange(e.target.value)} className="w-full h-16 bg-theme-surface border border-theme-border rounded-sm p-2 text-xs text-theme-text outline-none resize-none disabled:opacity-70" placeholder="醫囑..." disabled={readOnly} />
                     </div>
                     <div className="flex-1 space-y-1.5">
                         <label className="text-[11px] font-bold text-stone-600 flex items-center gap-1.5">
                             <ShieldAlert size={12} /> 禁忌
                         </label>
-                        <textarea value={contraindications} onChange={(e) => onContraindicationsChange(e.target.value)} className="w-full h-16 bg-theme-surface border border-theme-border rounded-sm p-2 text-xs text-theme-text outline-none resize-none" placeholder="禁忌..." />
+                        <textarea value={contraindications} onChange={(e) => onContraindicationsChange(e.target.value)} className="w-full h-16 bg-theme-surface border border-theme-border rounded-sm p-2 text-xs text-theme-text outline-none resize-none disabled:opacity-70" placeholder="禁忌..." disabled={readOnly} />
                     </div>
                 </div>
             </div>

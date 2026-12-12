@@ -10,6 +10,7 @@ interface PatientBannerProps {
     onToggleSidebar?: () => void;
     // Callback after patient data is updated (e.g., allergies or medical history)
     onPatientUpdate?: (updatedFields: Partial<Patient>) => Promise<void>;
+    readOnly?: boolean;
 }
 
 const PatientBanner: React.FC<PatientBannerProps> = ({
@@ -18,6 +19,7 @@ const PatientBanner: React.FC<PatientBannerProps> = ({
     isSidebarOpen,
     onToggleSidebar,
     onPatientUpdate,
+    readOnly = false,
 }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editAllergies, setEditAllergies] = useState('');
@@ -45,6 +47,7 @@ const PatientBanner: React.FC<PatientBannerProps> = ({
     const age = patient.dob ? new Date().getFullYear() - new Date(patient.dob).getFullYear() : '??';
 
     const openEdit = () => {
+        if (readOnly) return;
         setEditAllergies(patient.allergies?.join(', ') || '');
         setEditHistory(patient.medicalHistory || patient.medical_history || '');
         setIsEditing(true);
@@ -99,7 +102,8 @@ const PatientBanner: React.FC<PatientBannerProps> = ({
                             type="checkbox"
                             checked={!!patient.g6pd}
                             onChange={(e) => onPatientUpdate?.({ g6pd: e.target.checked })}
-                            className="rounded text-red-600 focus:ring-red-500 w-3 h-3 cursor-pointer"
+                            disabled={readOnly}
+                            className="rounded text-red-600 focus:ring-red-500 w-3 h-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         />
                         G6PD
                     </label>
@@ -111,7 +115,8 @@ const PatientBanner: React.FC<PatientBannerProps> = ({
                                 type="checkbox"
                                 checked={!!patient.pregnant}
                                 onChange={(e) => onPatientUpdate?.({ pregnant: e.target.checked })}
-                                className="rounded text-purple-600 focus:ring-purple-500 w-3 h-3 cursor-pointer"
+                                disabled={readOnly}
+                                className="rounded text-purple-600 focus:ring-purple-500 w-3 h-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                             懷孕
                         </label>
