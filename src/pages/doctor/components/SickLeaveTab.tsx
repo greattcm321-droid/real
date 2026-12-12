@@ -37,7 +37,6 @@ export default function SickLeaveTab({
     readOnly = false,
 }: Props) {
     const [printData, setPrintData] = useState<SickLeavePrintData | null>(null);
-    const [saved, setSaved] = useState(false);
 
     useEffect(() => {
         if (!printData) return;
@@ -80,10 +79,6 @@ export default function SickLeaveTab({
         }
     };
 
-    const handleSave = () => {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2500);
-    };
 
     const formatDate = (iso: string) => {
         if (!iso) return '—';
@@ -247,13 +242,6 @@ export default function SickLeaveTab({
                         </div>
 
                         <div className="flex gap-3">
-                            <button
-                                type="button"
-                                onClick={handleSave}
-                                className="flex-1 py-3 bg-theme-surface border border-theme-primary text-theme-primary font-bold text-sm rounded-lg flex items-center justify-center gap-2 hover:bg-theme-primary/5 transition-all shadow-sm"
-                            >
-                                {saved ? <><CheckCircle2 size={18} /> 已儲存</> : <><Save size={18} /> 儲存病假資料</>}
-                            </button>
                             <button
                                 type="button"
                                 onClick={handlePrint}
