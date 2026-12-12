@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, Calendar, Printer, X, Save, CheckCircle2, AlertCircle } from 'lucide-react';
+import { FileText, Calendar, Printer, X, AlertCircle } from 'lucide-react';
 import type { Patient } from '../../../types';
 import type { SickLeaveData } from '../../../contexts/ConsultationContext';
 import { SickLeavePrintDocument, type SickLeavePrintData } from '../../../components/print/MedicalDocuments';

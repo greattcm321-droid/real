@@ -759,7 +759,7 @@ export default function NurseBilling() {
                                                 <span className="text-lg font-bold text-theme-text-muted">$</span>
                                                 <input
                                                     type="number"
-                                                    className="flex-1 text-2xl font-mono font-black text-theme-text bg-theme-bg border border-theme-border rounded-sm px-3 py-2 focus:border-theme-primary outline-none"
+                                                    className="flex-1 min-w-0 w-full text-2xl font-mono font-black text-theme-text bg-theme-bg border border-theme-border rounded-sm px-3 py-2 focus:border-theme-primary outline-none"
                                                     value={cashReceived || ''}
                                                     onChange={e => setCashReceived(parseFloat(e.target.value) || 0)}
                                                     placeholder="0"
