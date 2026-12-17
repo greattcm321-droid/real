@@ -4,6 +4,7 @@ import { Search, ChevronDown, ChevronRight, BookOpen, AlertCircle, Loader2 } fro
 // 🔥 修改這裡：加上一個 "../" 讓它往上跳三層回到 src
 import { useAuth } from '../../../contexts/AuthContext';
 import { supabase } from '../../../config/supabase';
+import { herbLibraryService } from '../../../services/herbLibraryService';
 
 interface MateriaMedicaSidebarProps {
     onAddHerb: (herb: any) => void; // 升級為傳遞整個藥品物件
@@ -26,17 +27,23 @@ const MateriaMedicaSidebar: React.FC<MateriaMedicaSidebarProps> = ({ onAddHerb }
         const fetchInventory = async () => {
             setLoading(true);
             try {
-                const { data, error } = await supabase
-                    .from('inventory_items')
-                    .select('*')
-                    .eq('clinic_id', clinicId)
-                    .in('category', ['herb', 'granule']) // 只抓中藥材與顆粒，排除消耗品
-                    .order('name', { ascending: false });
-                
-                if (error) throw error;
-                setInventoryItems(data || []);
+                const libraries = await herbLibraryService.getLibraries(clinicId);
+                const categoryByLibrary = new Map(libraries.map(lib => [lib.id, lib.category]));
+                const libraryIds = libraries.map(lib => lib.id);
+                if (libraryIds.length === 0) { setInventoryItems([]); return; }
+
+                const pageSize = 1000;
+                const rows: any[] = [];
+                for (let from = 0; ; from += pageSize) {
+                    const { data, error } = await supabase.from('herb_library_items').select('*').in('library_id', libraryIds).order('name', { ascending: true }).range(from, from + pageSize - 1);
+                    if (error) throw error;
+                    rows.push(...(data || []));
+                    if (!data || data.length < pageSize) break;
+                }
+
+                setInventoryItems(rows.map(row => ({ ...row, item_code: row.item_id, category: categoryByLibrary.get(row.library_id) || 'herb' })));
             } catch (err) {
-                console.error('Failed to fetch inventory:', err);
+                console.error('Failed to fetch herb library items:', err);
             } finally {
                 setLoading(false);
             }
