@@ -331,7 +331,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
                 {doctors.map(doc => (
                     <div key={doc.id} className="flex-1 min-w-[150px] relative">
                         {slots.map((slot, i) => {
-                            const appt = gridData[doc.id]?.[slot];
+                            const appts = gridData[doc.id]?.[slot] || []; const appt = appts[0];
                             const isDoctorSlot = doctorSlots[doc.id]?.includes(slot);
                             return (
                                 <div
