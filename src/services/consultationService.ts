@@ -1,7 +1,8 @@
 import { supabase } from '../config/supabase'
 import type { Consultation } from '../types'
-
-// ─── DB Row shape (snake_case) ────────────────────────────────────────────────
+const safeParseJson=(d:any)=>!d?null:typeof d==='object'?d:(()=>{try{return JSON.parse(d)}}catch{return null})
+()
+  // ─── DB Row shape (snake_case) ────────────────────────────────────────────────
 interface ConsultationRow {
     id: string
     clinic_id: string
