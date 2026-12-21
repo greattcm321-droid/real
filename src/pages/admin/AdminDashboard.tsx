@@ -233,14 +233,14 @@ export default function AdminDashboard() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-theme-text text-sm font-medium">待配藥</p>
-                                        <p className="text-stone-500 text-xs">今日尚未配藥</p>
+                                        <p className="text-stone-500 text-xs">{pendingDispense > 0 ? '今日尚未配藥' : '今日待配藥 0'}</p>
                                     </div>
                                     <Badge variant={pendingDispense > 0 ? 'warning' : 'neutral'}>{pendingDispense}</Badge>
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-theme-text text-sm font-medium">待收款</p>
-                                        <p className="text-stone-500 text-xs">今日尚未收款</p>
+                                        <p className="text-stone-500 text-xs">{pendingPayment > 0 ? '今日尚未收款' : '今日待收款 0'}</p>
                                     </div>
                                     <Badge variant={pendingPayment > 0 ? 'warning' : 'neutral'}>{pendingPayment}</Badge>
                                 </div>
