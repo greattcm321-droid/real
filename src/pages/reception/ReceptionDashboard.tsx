@@ -351,8 +351,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
                                             </div>
                                             <div className="opacity-70 truncate">{appt.notes || '一般就診'}</div>
                                         </div>
-                                    )}
-                                    {!appt && isDoctorSlot && (
+                                    ))}</div>)} {!appt && isDoctorSlot && (
                                         <div
                                             onClick={() => onQuickBook(doc.id, slot)}
                                             className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-theme-primary/5 cursor-pointer flex items-center justify-center transition-opacity"
