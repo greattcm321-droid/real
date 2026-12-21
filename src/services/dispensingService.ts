@@ -60,6 +60,7 @@ function gramsToMace(grams: number): string {
 function detectPrescriptionType(formulas: any[]): '飲片' | '濃縮顆粒' {
     for (const f of formulas) {
         for (const h of (f.herbItems || [])) {
+      if (!h.name?.trim()) continue
             if (h.form && String(h.form).includes('農本方')) return '濃縮顆粒'
             if (h.form && String(h.form).includes('濃縮')) return '濃縮顆粒'
         }
@@ -203,6 +204,7 @@ export async function fetchDispenseWorkspace(
         const fDays = Number(f.days) || 0
         const printHerbs: NonNullable<DispenseWorkspace['formulas']>[number]['herbs'] = []
         for (const h of (f.herbItems || [])) {
+      if (!h.name?.trim()) continue
             const doseNum = Number(h.dosage) || 0
             const totalGrams = doseNum * totalDays
             const stock = stockMap.get(h.name) ?? -1
