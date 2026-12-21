@@ -338,7 +338,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
                                     key={slot}
                                     className={`h-10 border-r border-b border-theme-border relative group last:border-r-0 ${i % 2 === 1 ? 'bg-theme-surface-alt/5' : ''} ${!isDoctorSlot ? 'bg-theme-bg/30' : ''}`}
                                 >
-                                    {appt && (
+                                    {appt && (<div className="absolute inset-0 flex">{appts.map((appt, idx) => (
                                         <div className={`absolute inset-0.5 m-px p-1.5 border rounded-sm text-[10px] flex flex-col leading-tight transition-all z-10 ${appt.status === 'completed'
                                             ? 'bg-stone-100 text-stone-500 border-stone-200'
                                             : appt.status === 'arrived' || appt.status === 'in-progress'
