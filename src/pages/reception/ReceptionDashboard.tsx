@@ -287,7 +287,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
     }, [doctors]);
 
     const gridData = useMemo(() => {
-        const data: Record<string, Record<string, Appointment>> = {};
+        const data: Record<string, Record<string, Appointment[]>> = {};
         doctors.forEach(doc => {
             data[doc.id] = {};
         });
