@@ -263,7 +263,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
     onQuickBook: (docId: string, time: string) => void
 }) {
     const startHour = 9;
-    const endHour = 19;
+    const endHour = 20;
 
     // 所有醫師時段的聯集（用於左欄顯示）
     const slots = useMemo(() => {
