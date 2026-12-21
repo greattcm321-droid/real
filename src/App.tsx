@@ -19,6 +19,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import UserManagement from './pages/admin/UserManagement'
 import AdminInventory from './pages/admin/AdminInventory'
 import AdminBilling from './pages/admin/AdminBilling'
+import AdminRoster from './pages/admin/AdminRoster'
 import ClinicServicesSettings from './pages/admin/ClinicServicesSettings'
 import ClinicSettingsPage from './pages/admin/ClinicSettingsPage'
 
@@ -78,6 +79,7 @@ function AppRoutes() {
                     <Route path="/admin/appointments" element={<AppointmentCalendar />} />
                     <Route path="/admin/inventory" element={<AdminInventory />} />
                     <Route path="/admin/billing" element={<AdminBilling />} />
+                    <Route path="/admin/roster" element={<AdminRoster />} />
                     <Route path="/admin/settings" element={<ClinicSettingsPage />} />
                     <Route path="/admin/reports" element={<Reports />} />
                     <Route path="/admin/services" element={<ClinicServicesSettings />} />

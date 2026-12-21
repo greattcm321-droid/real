@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
     LayoutDashboard, Calendar, ClipboardList, BookOpen, Bookmark,
-    Users, Package, BarChart3, Receipt, LogOut, ShieldCheck, Settings, Building2, Sliders, Pill
+    Users, Package, BarChart3, Receipt, LogOut, ShieldCheck, Settings, Building2, Sliders, Pill, CalendarDays
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import RoleSwitcher from '../RoleSwitcher'
@@ -18,6 +18,7 @@ const navItems: Partial<Record<UserRole, NavItem[]>> = {
         { to: '/admin', icon: LayoutDashboard, label: '控制台' },
         { to: '/admin/users', icon: Users, label: '員工管理' },
         { to: '/admin/appointments', icon: Calendar, label: '預約管理' },
+        { to: '/admin/roster', icon: CalendarDays, label: '排班管理' },
         { to: '/admin/inventory', icon: Package, label: '庫存管理' },
         { to: '/admin/services', icon: Sliders, label: '服務項目' },
         { to: '/admin/billing', icon: Receipt, label: '帳單管理' },

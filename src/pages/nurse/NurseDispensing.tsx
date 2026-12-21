@@ -74,8 +74,12 @@ export default function NurseDispensing() {
         setLoadingWorkspace(true)
         fetchDispenseWorkspace(item.appointmentId, item.patientId, clinicId)
             .then(ws => {
+                if (!ws) {
+                    setWorkspace(null)
+                    return
+                }
                 setWorkspace({ ...ws, herbs: ws.herbs.filter(h => h.name?.trim()) })
-                setDispenserNote(ws?.dispenserNotes || '')
+                setDispenserNote(ws.dispenserNotes || '')
                 setLowStockAcknowledged(false)
             })
             .catch(err => {
