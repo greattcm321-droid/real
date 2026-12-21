@@ -69,6 +69,7 @@ export default function ReceptionDashboard() {
     const handleCheckIn = async (id: string) => {
         try {
             await appointmentService.update(id, { status: 'arrived' })
+      await refresh()
         } catch (err) {
             console.error('Check-in error:', err)
         }
