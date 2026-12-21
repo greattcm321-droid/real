@@ -36,7 +36,7 @@ function toConsultation(row: ConsultationRow): Consultation {
         otherTreatments: row.other_treatments,
         billing:         row.billing as Consultation['billing'],
         discount:        (row.discount as Consultation['discount']) ?? null,
-        sickLeave:       row.sick_leave as Consultation['sickLeave'],
+        sickLeave: safeParseJson(      row.sick_leave)  as Consultation['sickLeave'],
         medicalDocuments: row.medical_documents as Consultation['medicalDocuments'],
         status:          row.status,
         createdAt:       row.created_at,
