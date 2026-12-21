@@ -84,7 +84,7 @@ export default function SickLeaveTab({
 
     const handlePrint = () => {
         if (!current.startDate || current.days < 0.5) return;
-        const patientId = patient?.hkid || patient?.idCardNumber || patient?.id || '';
+        const patientId = patient?.hkid || patient?.idCardNumber || '—';
         setPrintData({
             clinicName,
             clinicAddress,
