@@ -296,7 +296,7 @@ function TimeGridView({ appointments, doctors, selectedDate: _selectedDate, onQu
             const date = new Date(appt.scheduledAt);
             const t = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
             if (data[appt.doctorId] && doctorSlots[appt.doctorId]?.includes(t)) {
-                data[appt.doctorId][t] = appt;
+                data[appt.doctorId][t] = (data[appt.doctorId][t] || []).concat(appt);
             }
         });
         return data;
