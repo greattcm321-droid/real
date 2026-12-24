@@ -1,2 +1,5 @@
 [functions.create-user]
 verify_jwt = true
+
+[functions.sheets-booking-sync]
+verify_jwt = false
