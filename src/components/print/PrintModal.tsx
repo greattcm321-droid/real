@@ -107,7 +107,7 @@ export function PrintModal({
         clinicName: CLINIC_NAME, clinicAddress: CLINIC_ADDR, clinicPhone: CLINIC_PHONE,
         clinicLogoUrl: clinic?.logoUrl || undefined,
         receiptNo: `RCP-${Date.now().toString().slice(-8)}`,
-        date: today.toLocaleString('zh-HK'),
+        date: today.toLocaleDateString('zh-HK'),
         doctorName, doctorRegNo: doctorRegNo || '—',
         patientName: patient?.name || '病患', patientId,
         consultationDate: session.appointment?.scheduledAt

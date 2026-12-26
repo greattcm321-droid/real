@@ -374,7 +374,7 @@ export default function NurseBilling() {
                 clinicAddress: clinic?.address || '',
                 clinicPhone: clinic?.phone || '',
                 receiptNo: `RCP-${Date.now().toString().slice(-8)}`,
-                date: new Date().toLocaleString('zh-HK'),
+                date: new Date().toLocaleDateString('zh-HK'),
                 doctorName: consultDoctorName,
                 doctorRegNo: consultDoctorRegNo || '—',
                 patientName: selectedAppointment.patientName || '病患',
