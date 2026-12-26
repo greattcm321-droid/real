@@ -30,6 +30,34 @@ const EMPTY_FORM = {
     medical_history: '',
     voucherEligible: false,
     voucherBalance: 0,
+    notes: '',
+}
+
+// notes 欄可能被系統用嚟存 G6PD/懷孕旗標 JSON（見 patientService），
+// 顯示同寫回時要保留旗標，只抽取純文字部分
+function extractNoteText(notes?: string | null): string {
+    if (!notes) return ''
+    const t = notes.trim()
+    if (t.startsWith('{')) {
+        try {
+            const parsed = JSON.parse(t)
+            return typeof parsed.text === 'string' ? parsed.text : ''
+        } catch {
+            return t
+        }
+    }
+    return t
+}
+
+function buildNotesValue(noteText: string, initialData?: Patient): string | undefined {
+    if (initialData && (initialData.g6pd || initialData.pregnant)) {
+        return JSON.stringify({
+            g6pd: initialData.g6pd || false,
+            pregnant: initialData.pregnant || false,
+            text: noteText,
+        })
+    }
+    return noteText || undefined
 }
 
 export default function PatientFormModal({
@@ -57,6 +85,7 @@ export default function PatientFormModal({
                 medical_history: initialData.medical_history || '',
                 voucherEligible: initialData.voucherEligible || false,
                 voucherBalance: initialData.voucherBalance || 0,
+                notes: extractNoteText(initialData.notes),
             })
         } else if (isOpen && !initialData) {
             setForm(EMPTY_FORM)
@@ -84,6 +113,10 @@ export default function PatientFormModal({
                 medical_history: form.medical_history.trim(),
                 voucherEligible: form.voucherEligible,
                 voucherBalance: form.voucherEligible ? form.voucherBalance : undefined,
+                notes: buildNotesValue(form.notes.trim(), initialData),
+                // 編輯時保留現有 G6PD/懷孕旗標，唔俾表單沖走
+                g6pd: initialData?.g6pd,
+                pregnant: initialData?.pregnant,
             }
 
             if (isEdit && initialData?.id) {
@@ -216,6 +249,15 @@ export default function PatientFormModal({
                                     placeholder="糖尿病、高血壓、手術史、家族病史等..."
                                     value={form.medical_history}
                                     onChange={e => set('medical_history', e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-bold text-theme-text">備註</label>
+                                <textarea
+                                    className="input-field text-sm min-h-[60px]"
+                                    placeholder="其他備註..."
+                                    value={form.notes}
+                                    onChange={e => set('notes', e.target.value)}
                                 />
                             </div>
                         </div>
