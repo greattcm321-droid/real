@@ -46,7 +46,7 @@ function toPatient(row: PatientRow): Patient {
         clinicId: row.clinic_id,
         name: row.name,
         gender: row.gender,
-  if (data.dob !== undefined) row.dob = dobValueOrNull(data.dob) as unknown as string
+        dob: row.dob,
         phone: row.phone,
         email: row.email,
         hkid: row.hkid,
@@ -75,7 +75,7 @@ function toRow(data: Partial<Patient> & { clinicId?: string }): Partial<PatientR
     if (data.clinicId !== undefined) row.clinic_id = data.clinicId
     if (data.name !== undefined) row.name = data.name
     if (data.gender !== undefined) row.gender = data.gender
-  if (data.dob !== undefined) row.dob = (validateDobInput(data.dob).ok ? validateDobInput(data.dob).value : null) as unknown as string
+  if (data.dob !== undefined) row.dob = dobValueOrNull(data.dob) as unknown as string
     if (data.phone !== undefined) row.phone = data.phone
     if (data.email !== undefined) row.email = data.email
     if (data.hkid !== undefined) row.hkid = data.hkid
