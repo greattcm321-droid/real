@@ -352,9 +352,9 @@ export function SickLeavePrintDocument({ data, styleType = 'default' }: { data: 
             {/* 正文 */}
             <div style={{ marginBottom: '32px', fontSize: '13px', lineHeight: '2.2' }}>
                 <p>
-                    此證明
+                    此證明病者
                     <span style={{ fontWeight: 700, borderBottom: '1px solid #000', padding: '0 12px' }}>{data.patientName}</span>
-                    先生／女士，身份證號碼
+                    ，身份證號碼
                     <span style={{ fontWeight: 700, borderBottom: '1px solid #000', padding: '0 12px' }}>{data.patientId}</span>
                     ，
                 </p>
@@ -371,7 +371,7 @@ export function SickLeavePrintDocument({ data, styleType = 'default' }: { data: 
                 )}
                 {data.sickDays > 0 ? (
                     <>
-                        <p>經本人診斷後，認為上述病患不宜工作，需要休息</p>
+                        <p>經本人診斷後，認為上述病者不宜工作，需要休息</p>
                         <p style={{ textAlign: 'center', margin: '16px 0' }}>
                             {data.isHalfDay ? (
                                 <>
