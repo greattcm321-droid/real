@@ -42,7 +42,7 @@ write('src/utils/dateInput.ts', util)
   const p = 'src/pages/nurse/components/PatientFormModal.tsx'; let s = read(p)
   if (!s.includes('dateInput')) {
     s = mustReplace(s, /^(import [^\n]*\n)/, "$1import { normalizeDateInput, validateDobInput } from '../../../utils/dateInput';\n", 'form import')
-    s = mustReplace(s, /dob: initialData\?\.dob[^,\n]*,/, 'dob: normalizeDateInput(initialData?.dob),', 'form initial dob')
+    s = mustReplace(s, /dob: initialData\?\.dob[^,\n]*,/, 'dob: normalizeDateInput(initialData.dob),', 'form initial dob')
     s = mustReplace(s, /(const handleSubmit[^\n]*\n\s*e\.preventDefault\(\);?\n)/, '$1    const dobCheck = validateDobInput(form.dob);\n    if (!dobCheck.ok) { setError(dobCheck.message); return; }\n', 'form validate')
     s = mustReplace(s, /dob: new Date\(form\.dob\)\.toISOString\(\),/, 'dob: dobCheck.value,', 'form payload dob')
     s = s.replace(/<label([^>]*)>出生日期 \*<\/label>/, '<label$1>出生日期</label>')
