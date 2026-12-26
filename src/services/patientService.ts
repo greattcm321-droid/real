@@ -46,7 +46,7 @@ function toPatient(row: PatientRow): Patient {
         clinicId: row.clinic_id,
         name: row.name,
         gender: row.gender,
-        dob: row.dob,
+  if (data.dob !== undefined) row.dob = dobValueOrNull(data.dob) as unknown as string
         phone: row.phone,
         email: row.email,
         hkid: row.hkid,
