@@ -100,7 +100,7 @@ export default function QuickBookingModal({ isOpen, onClose, onSuccess, doctors,
                 }
 
                 // 處理生日格式 (如果沒填，給一個預設值以防資料庫報錯)
-      const dobToSave = validateDobInput(tempPatientForm.dob).ok ? validateDobInput(tempPatientForm.dob).value : null;
+      const dobToSave = (validateDobInput(tempPatientForm.dob).ok ? validateDobInput(tempPatientForm.dob).value : null) as unknown as string;
 
                 const newId = await patientService.create(clinicId, {
                     name: tempPatientForm.name,

@@ -102,14 +102,14 @@ export default function PatientFormModal({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
     const dobCheck = validateDobInput(form.dob);
-    if (!dobCheck.ok) { setError(dobCheck.message); return; }
+    if (!dobCheck.ok) { setErrorMessage(dobCheck.message); return; }
         setSubmitting(true)
         try {
             const payload: Omit<Patient, 'id' | 'clinicId' | 'createdAt'> = {
                 name: form.name.trim(),
                 phone: form.phone.trim(),
                 gender: form.gender,
-        dob: dobCheck.value,
+        dob: dobCheck.value as unknown as string,
                 hkid: form.hkid.trim() || undefined,
                 idCardNumber: form.idCardNumber.trim() || undefined,
                 email: form.email.trim() || undefined,

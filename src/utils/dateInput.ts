@@ -4,7 +4,7 @@ function isRealDate(y: number, m: number, d: number) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
 }
 function pad(n: number) { return String(n).padStart(2, '0') }
-export function validateDobInput(value?: string | null) {
+export function validateDobInput(value?: string | null): { ok: true; value: string | null } | { ok: false; message: string } {
   const v = (value ?? '').trim()
   if (!v) return { ok: true, value: null }
   const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/)
