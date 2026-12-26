@@ -54,7 +54,7 @@ const filtersState = '  const [filters, setFilters] = useState(DEFAULT_PATIENT_F
     const s = find(a, /const \[search, setSearch\]/, 'doctor search state'); a.splice(s + 1, 0, filtersState)
     const f = find(a, /const filtered = useMemo/, 'doctor filtered'); a[f] = a[f].replace('const filtered', 'const searched')
     let done = false
-    for (let j = f + 1; j < f + 12; j++) { if (a[j].includes('}, [patients, search]);')) { a.splice(j + 1, 0, '  const filtered = useMemo(() => filterAndSortPatients(searched, lastVisits, filters), [searched, lastVisits, filters]);'); done = true; console.log('doctor filtered inserted', j + 2); break } }
+    for (let j = f + 1; j < f + 12; j++) { if (a[j].includes('}, [patients, search])')) { a.splice(j + 1, 0, '  const filtered = useMemo(() => filterAndSortPatients(searched, lastVisits, filters), [searched, lastVisits, filters]);'); done = true; console.log('doctor filtered inserted', j + 2); break } }
     if (!done) throw new Error('doctor memo close')
     insertUI(a, 'filtered')
     save(p, a)

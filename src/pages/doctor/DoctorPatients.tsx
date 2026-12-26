@@ -1,3 +1,4 @@
+import PatientFilterBar, { DEFAULT_PATIENT_FILTERS, filterAndSortPatients } from '../../components/patients/PatientFilterBar';
 import { useEffect, useMemo, useState } from 'react'
 import { Search, Loader2, Users, X, History, ShieldAlert } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
@@ -22,6 +23,7 @@ export default function DoctorPatients() {
     const [lastVisits, setLastVisits] = useState<Record<string, string>>({})
 
     const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState(DEFAULT_PATIENT_FILTERS);
     const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
     const [history, setHistory] = useState<Consultation[] | null>(null)
     const [historyLoading, setHistoryLoading] = useState(false)
@@ -70,13 +72,14 @@ export default function DoctorPatients() {
         return () => { active = false }
     }, [clinicId])
 
-    const filtered = useMemo(() => {
+    const searched = useMemo(() => {
         const q = search.trim().toLowerCase()
         if (!q) return patients
         return patients.filter(
             (p) => p.name?.toLowerCase().includes(q) || p.phone?.includes(search.trim()),
         )
     }, [patients, search])
+  const filtered = useMemo(() => filterAndSortPatients(searched, lastVisits, filters), [searched, lastVisits, filters]);
 
     const openDetail = async (patient: Patient) => {
         setSelectedPatient(patient)
@@ -125,6 +128,7 @@ export default function DoctorPatients() {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
+      <div className="mb-4"><PatientFilterBar filters={filters} onChange={setFilters} total={patients.length} shown={filtered.length} /></div>
             </div>
 
             {/* Patient Table */}
