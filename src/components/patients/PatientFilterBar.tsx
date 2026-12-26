@@ -40,7 +40,7 @@ export function filterAndSortPatients(patients: Patient[], lastVisits: Record<st
       if (f.ageGroup === '40-59' && (age < 40 || age > 59)) return false
       if (f.ageGroup === '60plus' && age < 60) return false
     }
-    const last = lastVisits[p.id]
+    const last = (p.id ? lastVisits[p.id] : undefined)
     if (f.lastVisitRange === '30' || f.lastVisitRange === '90') {
       if (!last) return false
       const days = f.lastVisitRange === '30' ? 30 : 90
@@ -53,7 +53,7 @@ export function filterAndSortPatients(patients: Patient[], lastVisits: Record<st
     return true
   })
   const lastTime = (p: Patient) => {
-    const v = lastVisits[p.id]
+    const v = (p.id ? lastVisits[p.id] : undefined)
     const t = v ? new Date(v).getTime() : NaN
     return Number.isNaN(t) ? null : t
   }
