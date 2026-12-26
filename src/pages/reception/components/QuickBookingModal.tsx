@@ -1,4 +1,4 @@
-import { validateDobInput } from '../../../utils/dateInput';
+import { dobValueOrNull } from '../../../utils/dateInput';
 import React, { useState, useMemo, useEffect } from 'react'
 import { X, Search, UserPlus, Calendar, Clock, User, Check, Loader2, Home, UserCheck, CalendarDays } from 'lucide-react'
 import { appointmentService } from '../../../services/appointmentService'

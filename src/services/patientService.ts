@@ -1,4 +1,4 @@
-import { validateDobInput } from '../utils/dateInput';
+import { dobValueOrNull } from '../utils/dateInput';
 import { supabase } from '../config/supabase'
 import type { Patient } from '../types'
 

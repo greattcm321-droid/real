@@ -26,3 +26,4 @@ export function normalizeDateInput(value?: string | null) {
   if (Number.isNaN(dt.getTime())) return ''
   return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate())
 }
+export function dobValueOrNull(value?: string | null): string | null { const c = validateDobInput(value); return c.ok ? c.value : null }
