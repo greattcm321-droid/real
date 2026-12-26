@@ -3,6 +3,7 @@ import {
     X, User, MapPin,
     AlertTriangle, ClipboardList, BadgeCheck, Save, Loader2, UserPlus
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 import { patientService } from '../../../services/patientService'
 import type { Patient } from '../../../types'
@@ -66,10 +67,12 @@ export default function PatientFormModal({
     const isEdit = !!initialData
     const [form, setForm] = useState(EMPTY_FORM)
     const [submitting, setSubmitting] = useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
 
     // 當 initialData 改變（切換不同病患編輯）或 Modal 開啟時，重設表單
     useEffect(() => {
         if (isOpen && initialData) {
+            setErrorMessage('')
             setForm({
                 name: initialData.name || '',
                 phone: initialData.phone || '',
@@ -88,6 +91,7 @@ export default function PatientFormModal({
                 notes: extractNoteText(initialData.notes),
             })
         } else if (isOpen && !initialData) {
+            setErrorMessage('')
             setForm(EMPTY_FORM)
         }
     }, [isOpen, initialData])
@@ -121,15 +125,17 @@ export default function PatientFormModal({
 
             if (isEdit && initialData?.id) {
                 await patientService.update(initialData.id, payload)
+                toast.success('病患資料已更新')
             } else {
                 await patientService.create(clinicId, payload)
+                toast.success('病患登記成功')
             }
 
             onSuccess?.()
             onClose()
-        } catch (err) {
+        } catch (err: any) {
             console.error('病患儲存失敗:', err)
-            alert('儲存失敗，請檢查網路或欄位填寫。')
+            setErrorMessage(err?.message || '儲存失敗，請檢查網路或欄位填寫。')
         } finally {
             setSubmitting(false)
         }
@@ -296,6 +302,14 @@ export default function PatientFormModal({
                         </div>
                     </div>
                 </form>
+
+                {/* 錯誤提示：表單保持開啟俾用戶修正 */}
+                {errorMessage && (
+                    <div className="mx-6 mb-2 px-4 py-3 rounded-sm bg-red-50 border border-red-200 text-red-700 text-sm font-bold flex items-center gap-2 shrink-0">
+                        <AlertTriangle size={14} />
+                        {errorMessage}
+                    </div>
+                )}
 
                 {/* Footer */}
                 <div className="px-6 py-4 border-t border-theme-border bg-theme-bg/30 flex gap-3 shrink-0">
