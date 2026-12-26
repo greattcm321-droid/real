@@ -481,7 +481,7 @@ for (const formula of activeSession.formulas) {
 
             {/* Main Workspace */}
             {activeSession ? (
-                <div className="flex-1 flex flex-col overflow-hidden bg-theme-bg">
+                <div className="flex-1 overflow-y-auto custom-scrollbar bg-theme-bg pb-10 pr-12">
 
                     {/* Completed consultation read-only banner */}
                     {isLocked && (
@@ -500,13 +500,13 @@ for (const formula of activeSession.formulas) {
                     )}
 
                     {/* Top Half */}
-                    <div className="flex-1 grid lg:grid-cols-[70%_30%] min-h-0 border-b border-theme-border">
+                    <div className="grid lg:grid-cols-[70%_30%] border-b border-theme-border">
                         <div className="border-r border-theme-border p-4 flex flex-col gap-4 bg-theme-surface-alt/5 min-w-0">
                             <div className="bg-theme-surface border border-theme-border rounded-lg p-2 shadow-xs shrink-0">
                                 <PatientBanner patient={activeSession.patient} loading={false} onPatientUpdate={handlePatientUpdate} readOnly={isLocked} />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4 flex-1 min-h-0">
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-theme-surface border border-theme-border rounded-lg p-3 shadow-xs flex flex-col gap-2">
                                     <label className="text-sm font-bold text-theme-text-muted uppercase tracking-wider shrink-0">現在症</label>
                                     <textarea
@@ -613,7 +613,7 @@ for (const formula of activeSession.formulas) {
                         </div>
 
                         {/* History Records */}
-                        <div className="flex flex-col h-full bg-theme-surface min-w-0 overflow-hidden">
+                        <div className="flex flex-col lg:max-h-[60vh] min-h-[280px] bg-theme-surface min-w-0 overflow-hidden">
                             <div className="shrink-0 px-4 py-2 bg-theme-surface border-b border-theme-border flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <h3 className="text-xs font-bold text-theme-text flex items-center gap-1.5">
@@ -655,8 +655,8 @@ for (const formula of activeSession.formulas) {
                     </div>
 
                     {/* Bottom Half */}
-                    <div className="flex-1 grid lg:grid-cols-[70%_30%] min-h-0 overflow-hidden">
-                        <div className="p-4 border-r border-theme-border overflow-y-auto custom-scrollbar min-w-0">
+                    <div className="grid lg:grid-cols-[70%_30%]">
+                        <div className="p-4 pt-6 border-r border-theme-border min-w-0">
                             <TreatmentTabs
                                 formulas={activeSession.formulas} onFormulasChange={(f) => updateActiveSession({ formulas: f })}
                                 advice={activeSession.advice} onAdviceChange={(a) => updateActiveSession({ advice: a })}
@@ -678,7 +678,7 @@ for (const formula of activeSession.formulas) {
                             />
                         </div>
 
-                        <div className="flex flex-col bg-theme-bg/30 overflow-hidden min-w-0 shrink-0">
+                        <div className="flex flex-col bg-theme-bg/30 overflow-hidden min-w-0 lg:h-[45vh] min-h-[320px]">
                             <div className="shrink-0 px-4 py-2 bg-theme-surface border-b border-theme-border flex items-center justify-between">
                                 <div className="flex items-center gap-1.5">
                                     <button onClick={() => setHistoryDetailTab('prescription')} className={`px-3 py-1 text-sm font-bold rounded-lg transition-all ${historyDetailTab === 'prescription' ? 'bg-theme-primary/10 text-theme-primary' : 'text-theme-text-muted hover:bg-theme-surface-alt hover:text-theme-text'}`}>處方</button>
