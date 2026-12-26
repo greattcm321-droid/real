@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     UserPlus, Search, Calendar, ClipboardList, ShieldAlert,
     Filter, Loader2, Pencil, BadgeCheck
@@ -7,6 +7,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useRealtime } from '../../hooks/useRealtime';
 import type { Patient } from '../../types';
 import PatientFormModal from './components/PatientFormModal';
+import PatientFilterBar, { DEFAULT_PATIENT_FILTERS, filterAndSortPatients } from '../../components/patients/PatientFilterBar';
+import { supabase } from '../../config/supabase';
 
 export default function NursePatients() {
     const { activeClinicId } = useAuth();
@@ -14,6 +16,8 @@ export default function NursePatients() {
     const { data: patients, loading } = useRealtime<Patient>('patients', clinicId);
 
     const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState(DEFAULT_PATIENT_FILTERS);
+  const [lastVisits, setLastVisits] = useState<Record<string, string>>({});
     const [modalOpen, setModalOpen] = useState(false);
     const [editingPatient, setEditingPatient] = useState<Patient | undefined>(undefined);
 
@@ -28,11 +32,25 @@ export default function NursePatients() {
         setModalOpen(true);
     };
 
-    const filteredPatients = patients.filter(p =>
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let q = supabase.from('appointments').select('patient_id, scheduled_at').eq('status', 'completed').order('scheduled_at', { ascending: false });
+      if (clinicId) q = q.eq('clinic_id', clinicId);
+      const { data } = await q;
+      if (cancelled || !data) return;
+      const map: Record<string, string> = {};
+      for (const row of data as { patient_id: string; scheduled_at: string }[]) { if (row.patient_id && row.scheduled_at && !map[row.patient_id]) map[row.patient_id] = row.scheduled_at; }
+      setLastVisits(map);
+    })();
+    return () => { cancelled = true; };
+  }, [clinicId]);
+
+    const filteredPatients = filterAndSortPatients(patients.filter(p =>
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.phone.includes(searchTerm) ||
         p.hkid?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    ), lastVisits, filters);
 
     const totalPatients = patients.length;
     const voucherPatients = patients.filter(p => p.voucherEligible).length;
@@ -67,6 +85,7 @@ export default function NursePatients() {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
+      <div className="mb-4"><PatientFilterBar filters={filters} onChange={setFilters} total={patients.length} shown={filteredPatients.length} /></div>
                 <button className="btn-secondary flex items-center gap-2 px-4 rounded-sm">
                     <Filter size={18} />
                     篩選
