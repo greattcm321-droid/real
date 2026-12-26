@@ -1,3 +1,4 @@
+import { validateDobInput } from '../utils/dateInput';
 import { supabase } from '../config/supabase'
 import type { Patient } from '../types'
 
@@ -74,7 +75,7 @@ function toRow(data: Partial<Patient> & { clinicId?: string }): Partial<PatientR
     if (data.clinicId !== undefined) row.clinic_id = data.clinicId
     if (data.name !== undefined) row.name = data.name
     if (data.gender !== undefined) row.gender = data.gender
-    if (data.dob !== undefined) row.dob = data.dob
+  if (data.dob !== undefined) row.dob = (validateDobInput(data.dob).ok ? validateDobInput(data.dob).value : null) as unknown as string
     if (data.phone !== undefined) row.phone = data.phone
     if (data.email !== undefined) row.email = data.email
     if (data.hkid !== undefined) row.hkid = data.hkid
