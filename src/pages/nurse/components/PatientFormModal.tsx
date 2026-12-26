@@ -1,3 +1,4 @@
+import { normalizeDateInput, validateDobInput } from '../../../utils/dateInput';
 import React, { useState, useEffect } from 'react'
 import {
     X, User, MapPin,
@@ -77,7 +78,7 @@ export default function PatientFormModal({
                 name: initialData.name || '',
                 phone: initialData.phone || '',
                 gender: initialData.gender || 'female',
-                dob: initialData.dob ? new Date(initialData.dob).toISOString().split('T')[0] : '',
+      dob: normalizeDateInput(initialData.dob),
                 hkid: initialData.hkid || '',
                 idCardNumber: initialData.idCardNumber || '',
                 email: initialData.email || '',
@@ -100,13 +101,15 @@ export default function PatientFormModal({
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+    const dobCheck = validateDobInput(form.dob);
+    if (!dobCheck.ok) { setError(dobCheck.message); return; }
         setSubmitting(true)
         try {
             const payload: Omit<Patient, 'id' | 'clinicId' | 'createdAt'> = {
                 name: form.name.trim(),
                 phone: form.phone.trim(),
                 gender: form.gender,
-                dob: new Date(form.dob).toISOString(),
+        dob: dobCheck.value,
                 hkid: form.hkid.trim() || undefined,
                 idCardNumber: form.idCardNumber.trim() || undefined,
                 email: form.email.trim() || undefined,
@@ -193,7 +196,7 @@ export default function PatientFormModal({
                             </div>
                             <div className="space-y-1">
                                 <label className="text-xs font-bold text-theme-text">出生日期 <span className="text-red-500">*</span></label>
-                                <input required type="date" className="input-field text-sm" value={form.dob} onChange={e => set('dob', e.target.value)} />
+                                <input type="date" className="input-field text-sm" value={form.dob} onChange={e => set('dob', e.target.value)} />
                             </div>
                             <div className="space-y-1">
                                 <label className="text-xs font-bold text-theme-text">聯絡電話 <span className="text-red-500">*</span></label>
